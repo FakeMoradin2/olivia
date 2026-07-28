@@ -6,4 +6,5 @@ module com.chong.expedientes {
     exports com.chong.expedientes;
     exports com.chong.expedientes.exception;
     exports com.chong.expedientes.infrastructure.pdf;
+    exports com.chong.expedientes.infrastructure.pdf.filysystem;
 }
