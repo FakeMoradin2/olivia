@@ -4,4 +4,6 @@ module com.chong.expedientes {
 
     opens com.chong.expedientes to javafx.fxml;
     exports com.chong.expedientes;
+    exports com.chong.expedientes.exception;
+    exports com.chong.expedientes.infrastructure.pdf;
 }
