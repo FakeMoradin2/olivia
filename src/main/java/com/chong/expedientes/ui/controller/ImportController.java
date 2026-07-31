@@ -7,12 +7,12 @@ import com.chong.expedientes.exception.PdfAnalysisException;
 import com.chong.expedientes.infrastructure.pdf.PdfAnalyzerService;
 import com.chong.expedientes.infrastructure.pdf.PdfFileValidator;
 import com.chong.expedientes.infrastructure.pdf.filysystem.FileHashCalculator;
+import com.chong.expedientes.ui.Dialogs;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
@@ -311,19 +311,11 @@ public class ImportController {
     }
 
     private void showImportErrors(List<String> errors) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Expedientes");
-        alert.setHeaderText("Algunos archivos no se agregaron");
-        alert.setContentText(String.join("\n", errors));
-        alert.showAndWait();
+        Dialogs.warning(dropZone, "Algunos archivos no se agregaron", String.join("\n", errors));
     }
 
     private void showError(String header, String content) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Expedientes");
-        alert.setHeaderText(header);
-        alert.setContentText(content);
-        alert.showAndWait();
+        Dialogs.error(dropZone, header, content);
     }
 
     public record ImportedPdfRow(

@@ -18,7 +18,7 @@ public class HelloApplication extends Application {
         scene.getStylesheets().add(
                 HelloApplication.class.getResource("/css/app.css").toExternalForm()
         );
-        stage.setTitle("Expedientes");
+        stage.setTitle("Oliv.ia");
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         stage.setScene(scene);

@@ -12,18 +12,22 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 
 import java.io.IOException;
+import java.util.List;
 
 public class MainShellController {
 
     @FXML private StackPane contentPane;
     @FXML private Button searchNavButton;
+    @FXML private Button organizeNavButton;
     @FXML private Button importNavButton;
     @FXML private Label shellStatusLabel;
     @FXML private Label ocrStatusLabel;
 
     private Node searchView;
+    private Node organizeView;
     private Node importView;
     private SearchController searchController;
+    private OrganizeController organizeController;
 
     @FXML
     private void initialize() throws IOException {
@@ -38,11 +42,19 @@ public class MainShellController {
         searchController = searchLoader.getController();
         searchController.setStatusListener(this::setStatus);
 
+        FXMLLoader organizeLoader = new FXMLLoader(getClass().getResource("/fxml/organize-view.fxml"));
+        organizeView = organizeLoader.load();
+        organizeController = organizeLoader.getController();
+        organizeController.setStatusListener(this::setStatus);
+
         FXMLLoader importLoader = new FXMLLoader(getClass().getResource("/fxml/import-view.fxml"));
         importView = importLoader.load();
         ImportController importController = importLoader.getController();
         importController.setStatusListener(this::setStatus);
-        importController.setOnLibraryChanged(searchController::refreshLibrarySummary);
+        importController.setOnLibraryChanged(() -> {
+            searchController.refreshLibrarySummary();
+            organizeController.refreshStatus();
+        });
 
         showSearch();
         setStatus("Listo · " + ocrEngine.availabilityMessage());
@@ -57,6 +69,14 @@ public class MainShellController {
     }
 
     @FXML
+    private void showOrganize() {
+        contentPane.getChildren().setAll(organizeView);
+        organizeController.refreshStatus();
+        setNavActive(organizeNavButton);
+        setStatus("Organizar con instrucción · originales intactos");
+    }
+
+    @FXML
     private void showImport() {
         contentPane.getChildren().setAll(importView);
         setNavActive(importNavButton);
@@ -64,8 +84,9 @@ public class MainShellController {
     }
 
     private void setNavActive(Button active) {
-        searchNavButton.getStyleClass().remove("nav-button-active");
-        importNavButton.getStyleClass().remove("nav-button-active");
+        for (Button button : List.of(searchNavButton, organizeNavButton, importNavButton)) {
+            button.getStyleClass().remove("nav-button-active");
+        }
         if (!active.getStyleClass().contains("nav-button-active")) {
             active.getStyleClass().add("nav-button-active");
         }

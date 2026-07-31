@@ -73,6 +73,143 @@
     -fx-border-color: #7dd3b0;
 }
 
+.instruction-input {
+    -fx-background-color: #0f1216;
+    -fx-control-inner-background: #0f1216;
+    -fx-text-fill: #e8edf2;
+    -fx-prompt-text-fill: #6f7b8a;
+    -fx-background-radius: 10;
+    -fx-border-color: #3a4656;
+    -fx-border-radius: 10;
+    -fx-padding: 10 12 10 12;
+}
+
+.instruction-input:focused {
+    -fx-border-color: #7dd3b0;
+}
+
+.doc-list {
+    -fx-background-color: #0f1216;
+    -fx-control-inner-background: #0f1216;
+    -fx-background-radius: 10;
+    -fx-border-color: #232a33;
+    -fx-border-radius: 10;
+}
+
+.doc-list .list-cell {
+    -fx-background-color: #0f1216;
+    -fx-text-fill: #e8edf2;
+    -fx-padding: 8 10 8 10;
+}
+
+.doc-list .list-cell:filled:hover {
+    -fx-background-color: #1b222c;
+}
+
+.doc-list .list-cell:filled:selected {
+    -fx-background-color: #243041;
+}
+
+/* Checkboxes de toda la app */
+.check-box,
+.app-check {
+    -fx-text-fill: #e8edf2;
+    -fx-label-padding: 0 0 0 8;
+}
+
+.check-box .box,
+.app-check .box {
+    -fx-background-color: #1c2430;
+    -fx-border-color: #4a5868;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 2.5;
+    -fx-min-width: 16;
+    -fx-min-height: 16;
+    -fx-pref-width: 16;
+    -fx-pref-height: 16;
+}
+
+.check-box:hover .box,
+.app-check:hover .box {
+    -fx-border-color: #7dd3b0;
+}
+
+.check-box:selected .box,
+.app-check:selected .box {
+    -fx-background-color: #7dd3b0;
+    -fx-border-color: #7dd3b0;
+}
+
+.check-box .mark,
+.app-check .mark {
+    -fx-background-color: transparent;
+}
+
+.check-box:selected .mark,
+.app-check:selected .mark {
+    -fx-background-color: #0d1512;
+}
+
+/* Scrollbars oscuros */
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 1;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 10;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 10;
+}
+
+.scroll-bar .track {
+    -fx-background-color: #12171d;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #3a4656;
+    -fx-background-radius: 8;
+    -fx-background-insets: 1;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #536274;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: null;
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.scroll-pane,
+.list-view,
+.table-view {
+    -fx-background-insets: 0;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.corner {
+    -fx-background-color: transparent;
+}
+
 .top-bar {
     -fx-background-color: linear-gradient(to right, #12171d, #171d25);
     -fx-border-color: #232a33;

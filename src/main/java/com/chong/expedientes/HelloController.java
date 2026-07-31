@@ -9,6 +9,6 @@ public class HelloController {
 
     @FXML
     protected void onHelloButtonClick() {
-        welcomeText.setText("Expedientes");
+        welcomeText.setText("Oliv.ia");
     }
 }

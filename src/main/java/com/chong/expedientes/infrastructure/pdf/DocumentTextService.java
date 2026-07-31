@@ -12,14 +12,17 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
- * Obtiene texto por página: primero capa digital; si está vacía, intenta OCR.
+ * Obtiene texto por página: capa digital primero; OCR si está vacía o es basura.
+ * Procesa página a página para no cargar todo en RAM de golpe.
  */
 public class DocumentTextService {
 
-    private static final int MIN_EMBEDDED_CHARS = 12;
-    private static final float OCR_DPI = 200f;
+    private static final int MIN_EMBEDDED_CHARS = 18;
+    private static final float OCR_DPI = 300f;
+    private static final Pattern LETTERS = Pattern.compile("[\\p{L}\\p{N}]");
 
     private final PdfPageTextExtractor textExtractor;
     private final OcrEngine ocrEngine;
@@ -72,11 +75,19 @@ public class DocumentTextService {
         return pages.stream().anyMatch(page -> !hasUsefulText(page.text()));
     }
 
-    private boolean hasUsefulText(String text) {
-        if (text == null) {
+    /**
+     * Texto útil = suficiente contenido alfanumérico (evita páginas con solo espacios/ruido).
+     */
+    boolean hasUsefulText(String text) {
+        if (text == null || text.isBlank()) {
             return false;
         }
-        String compact = text.replaceAll("\\s+", "");
-        return compact.length() >= MIN_EMBEDDED_CHARS;
+        long alphaNum = LETTERS.matcher(text).results().count();
+        if (alphaNum < MIN_EMBEDDED_CHARS) {
+            return false;
+        }
+        // Si casi no hay letras frente a símbolos, probablemente es basura de extracción.
+        double ratio = (double) alphaNum / Math.max(1, text.replaceAll("\\s+", "").length());
+        return ratio >= 0.35;
     }
 }

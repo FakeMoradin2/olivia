@@ -20,13 +20,15 @@
             </padding>
 
             <VBox spacing="2">
-                <Label text="Expedientes" styleClass="sidebar-brand"/>
-                <Label text="Local · PDF · OCR" styleClass="sidebar-brand-sub"/>
+                <Label text="Oliv.ia" styleClass="sidebar-brand"/>
+                <Label text="Local · PDF · OCR · IA" styleClass="sidebar-brand-sub"/>
             </VBox>
 
             <Region prefHeight="18"/>
 
             <Button fx:id="searchNavButton" text="Búsqueda" onAction="#showSearch"
+                    maxWidth="Infinity" alignment="BASELINE_LEFT" styleClass="nav-button"/>
+            <Button fx:id="organizeNavButton" text="Organizar" onAction="#showOrganize"
                     maxWidth="Infinity" alignment="BASELINE_LEFT" styleClass="nav-button"/>
             <Button fx:id="importNavButton" text="Importar" onAction="#showImport"
                     maxWidth="Infinity" alignment="BASELINE_LEFT" styleClass="nav-button"/>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.chong.expedientes.ui.controller.OrganizeController"
+      spacing="14" styleClass="content">
+    <padding>
+        <Insets top="20" right="24" bottom="14" left="24"/>
+    </padding>
+
+    <HBox spacing="16" alignment="CENTER_LEFT">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Organizar" styleClass="page-title"/>
+            <Label text="Elige los PDFs, escribe qué quieres y revisa el resultado antes de exportar. Los originales no se tocan."
+                   styleClass="page-subtitle" wrapText="true"/>
+        </VBox>
+        <Label fx:id="plannerStatusLabel" text="" styleClass="summary-chip"/>
+    </HBox>
+
+    <HBox spacing="14" VBox.vgrow="ALWAYS">
+        <!-- Selección de PDFs -->
+        <VBox spacing="8" styleClass="table-card" prefWidth="280" minWidth="240">
+            <padding>
+                <Insets top="12" right="12" bottom="12" left="12"/>
+            </padding>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="PDFs a usar" styleClass="section-label"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Todos" onAction="#onSelectAllDocs" styleClass="btn-ghost"/>
+                <Button text="Ninguno" onAction="#onSelectNoneDocs" styleClass="btn-ghost"/>
+            </HBox>
+            <ListView fx:id="documentList" VBox.vgrow="ALWAYS" styleClass="doc-list"/>
+            <Label fx:id="selectionLabel" text="0 seleccionados" styleClass="sidebar-footer"/>
+        </VBox>
+
+        <!-- Instrucción + revisión -->
+        <VBox spacing="12" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS">
+            <VBox spacing="8" styleClass="table-card">
+                <padding>
+                    <Insets top="12" right="12" bottom="12" left="12"/>
+                </padding>
+                <Label text="Instrucción" styleClass="section-label"/>
+                <TextArea fx:id="instructionArea" prefRowCount="3" wrapText="true"
+                          promptText="Ej. Agrupa por folio de menor a mayor y crea un PDF por expediente"
+                          styleClass="instruction-input"/>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="organizeButton" text="Organizar" onAction="#onOrganize"
+                            styleClass="btn-primary"/>
+                    <ProgressIndicator fx:id="progressIndicator" prefWidth="26" prefHeight="26"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="inventoryLabel" text="0 páginas" styleClass="summary-chip"/>
+                </HBox>
+                <Label fx:id="planSummaryLabel" text="Selecciona PDFs y pulsa Organizar para revisar el resultado."
+                       styleClass="section-label" wrapText="true"/>
+            </VBox>
+
+            <VBox spacing="8" VBox.vgrow="ALWAYS" styleClass="table-card">
+                <padding>
+                    <Insets top="12" right="12" bottom="12" left="12"/>
+                </padding>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Revisión previa (antes de exportar)" styleClass="section-label"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Marcar todos" onAction="#onMarkAllExport" styleClass="btn-ghost"/>
+                    <Button text="Desmarcar todos" onAction="#onUnmarkAllExport" styleClass="btn-ghost"/>
+                    <Label fx:id="statusLabel" text="Listo" styleClass="status-text"/>
+                </HBox>
+
+                <TableView fx:id="previewTable" prefHeight="220" VBox.vgrow="ALWAYS" styleClass="pdf-table">
+                    <columns>
+                        <TableColumn fx:id="exportColumn" text="Exportar" prefWidth="80"/>
+                        <TableColumn fx:id="outputColumn" text="PDF propuesto" prefWidth="180"/>
+                        <TableColumn fx:id="pagesColumn" text="Págs." prefWidth="70"/>
+                        <TableColumn fx:id="reasonColumn" text="Motivo" prefWidth="240"/>
+                    </columns>
+                </TableView>
+
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="openPreviewButton" text="Abrir vista previa" onAction="#onOpenPreview"
+                            styleClass="btn-secondary"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="outputDirField" promptText="Carpeta de exportación" prefWidth="260"
+                               styleClass="search-input"/>
+                    <Button text="Carpeta" onAction="#onChooseOutputDir" styleClass="btn-ghost"/>
+                    <Button fx:id="exportButton" text="Exportar seleccionados" onAction="#onExport"
+                            styleClass="btn-primary"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </HBox>
+</VBox>
