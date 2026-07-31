@@ -46,7 +46,7 @@ public class FileHashCalculator {
 
         } catch (IOException | NoSuchAlgorithmException exception) {
             throw new PdfAnalysisException(
-                    "No fue posible calcular el hash del archivo: " + path,
+                    "Could not compute file hash: " + path,
                     exception
             );
         }

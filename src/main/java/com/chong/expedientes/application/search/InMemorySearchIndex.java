@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -100,16 +101,82 @@ public class InMemorySearchIndex {
                 continue;
             }
 
-            hits.add(new SearchHit(
-                    document.documentId(),
-                    document.fileName(),
-                    document.path(),
-                    ref.pageNumber(),
-                    buildSnippet(pageText, normalizedQuery)
-            ));
+            hits.add(toHit(document, ref, normalizedQuery));
+        }
+
+        return sortHits(hits);
+    }
+
+    /**
+     * Búsqueda amplia: une páginas que contengan cualquiera de los términos (ranking por coincidencias).
+     */
+    public synchronized List<SearchHit> searchAny(List<String> terms) {
+        if (terms == null || terms.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> normalizedTerms = terms.stream()
+                .map(TextNormalizer::normalize)
+                .filter(term -> !term.isBlank())
+                .distinct()
+                .toList();
+        if (normalizedTerms.isEmpty()) {
+            return List.of();
+        }
+
+        Map<PageRef, Integer> scores = new HashMap<>();
+        Map<PageRef, String> matchedTerm = new HashMap<>();
+
+        for (String term : normalizedTerms) {
+            List<String> tokens = TextNormalizer.tokenize(term);
+            Set<PageRef> refsForTerm = new HashSet<>();
+            if (tokens.isEmpty()) {
+                continue;
+            }
+            if (tokens.size() == 1) {
+                refsForTerm.addAll(inverted.getOrDefault(tokens.get(0), Set.of()));
+            } else {
+                Set<PageRef> intersection = null;
+                for (String token : tokens) {
+                    Set<PageRef> refs = inverted.getOrDefault(token, Set.of());
+                    if (intersection == null) {
+                        intersection = new HashSet<>(refs);
+                    } else {
+                        intersection.retainAll(refs);
+                    }
+                }
+                if (intersection != null) {
+                    refsForTerm.addAll(intersection);
+                }
+            }
+
+            for (PageRef ref : refsForTerm) {
+                String pageText = normalizedPageText.getOrDefault(ref, "");
+                if (!pageText.contains(term) && tokens.stream().noneMatch(pageText::contains)) {
+                    continue;
+                }
+                scores.merge(ref, 1, Integer::sum);
+                matchedTerm.putIfAbsent(ref, term);
+            }
+        }
+
+        List<SearchHit> hits = new ArrayList<>();
+        for (Map.Entry<PageRef, Integer> entry : scores.entrySet()) {
+            PageRef ref = entry.getKey();
+            IndexedDocument document = documents.get(ref.documentId());
+            if (document == null) {
+                continue;
+            }
+            String term = matchedTerm.getOrDefault(ref, normalizedTerms.get(0));
+            hits.add(toHit(document, ref, term));
         }
 
         hits.sort((a, b) -> {
+            int scoreA = scores.getOrDefault(new PageRef(a.documentId(), a.pageNumber()), 0);
+            int scoreB = scores.getOrDefault(new PageRef(b.documentId(), b.pageNumber()), 0);
+            if (scoreA != scoreB) {
+                return Integer.compare(scoreB, scoreA);
+            }
             int byName = a.fileName().compareToIgnoreCase(b.fileName());
             if (byName != 0) {
                 return byName;
@@ -117,6 +184,42 @@ public class InMemorySearchIndex {
             return Integer.compare(a.pageNumber(), b.pageNumber());
         });
 
+        return Collections.unmodifiableList(hits);
+    }
+
+    public synchronized Optional<SearchHit> hitFor(String documentId, int pageNumber, String highlight) {
+        IndexedDocument document = documents.get(documentId);
+        if (document == null || pageNumber < 1 || pageNumber > document.pageCount()) {
+            return Optional.empty();
+        }
+        PageRef ref = new PageRef(documentId, pageNumber);
+        String pageText = normalizedPageText.getOrDefault(ref, "");
+        String needle = TextNormalizer.normalize(highlight == null ? "" : highlight);
+        if (needle.isBlank()) {
+            needle = pageText.length() > 40 ? pageText.substring(0, 40) : pageText;
+        }
+        return Optional.of(toHit(document, ref, needle));
+    }
+
+    private SearchHit toHit(IndexedDocument document, PageRef ref, String normalizedQuery) {
+        String pageText = normalizedPageText.getOrDefault(ref, "");
+        return new SearchHit(
+                document.documentId(),
+                document.fileName(),
+                document.path(),
+                ref.pageNumber(),
+                buildSnippet(pageText, normalizedQuery)
+        );
+    }
+
+    private static List<SearchHit> sortHits(List<SearchHit> hits) {
+        hits.sort((a, b) -> {
+            int byName = a.fileName().compareToIgnoreCase(b.fileName());
+            if (byName != 0) {
+                return byName;
+            }
+            return Integer.compare(a.pageNumber(), b.pageNumber());
+        });
         return Collections.unmodifiableList(hits);
     }
 

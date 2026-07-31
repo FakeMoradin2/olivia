@@ -36,7 +36,7 @@ public class PdfPageTextExtractor {
             return List.copyOf(pages);
         } catch (IOException exception) {
             throw new PdfAnalysisException(
-                    "No fue posible extraer texto del PDF: " + path,
+                    "Could not extract text from PDF: " + path,
                     exception
             );
         }

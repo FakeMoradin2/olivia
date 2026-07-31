@@ -1,5 +1,7 @@
 package com.chong.expedientes;
 
+import com.chong.expedientes.application.DocumentLibrary;
+import com.chong.expedientes.infrastructure.ai.OllamaClient;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -23,5 +25,11 @@ public class HelloApplication extends Application {
         stage.setMinHeight(600);
         stage.setScene(scene);
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        OllamaClient.shared().shutdown();
+        DocumentLibrary.getInstance().closePersistence();
     }
 }

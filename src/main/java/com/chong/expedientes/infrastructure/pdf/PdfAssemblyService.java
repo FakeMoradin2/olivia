@@ -34,7 +34,7 @@ public class PdfAssemblyService {
                 for (SourcePageRef ref : operation.pages()) {
                     IndexedDocument sourceMeta = documentsById.get(ref.documentId());
                     if (sourceMeta == null) {
-                        throw new PdfAnalysisException("Documento no encontrado: " + ref.documentId());
+                        throw new PdfAnalysisException("Document not found: " + ref.documentId());
                     }
 
                     PDDocument source = openDocs.computeIfAbsent(ref.documentId(), id -> {
@@ -42,14 +42,14 @@ public class PdfAssemblyService {
                             return Loader.loadPDF(sourceMeta.path().toFile());
                         } catch (IOException e) {
                             throw new PdfAnalysisException(
-                                    "No se pudo abrir original: " + sourceMeta.fileName(), e
+                                    "Could not open original: " + sourceMeta.fileName(), e
                             );
                         }
                     });
 
                     if (ref.pageNumber() > source.getNumberOfPages()) {
                         throw new PdfAnalysisException(
-                                "Página inválida " + ref.pageNumber() + " en " + sourceMeta.fileName()
+                                "Invalid page " + ref.pageNumber() + " en " + sourceMeta.fileName()
                         );
                     }
 
@@ -70,7 +70,7 @@ public class PdfAssemblyService {
             return output;
         } catch (IOException exception) {
             throw new PdfAnalysisException(
-                    "No se pudo generar PDF: " + operation.outputFileName(),
+                    "Could not generate PDF: " + operation.outputFileName(),
                     exception
             );
         }

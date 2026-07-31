@@ -1,6 +1,7 @@
 package com.chong.expedientes.ui.controller;
 
 import com.chong.expedientes.application.DocumentLibrary;
+import com.chong.expedientes.config.AppPaths;
 import com.chong.expedientes.infrastructure.ocr.TesseractCliOcrEngine;
 import com.chong.expedientes.infrastructure.pdf.DocumentTextService;
 import com.chong.expedientes.infrastructure.pdf.PdfPageTextExtractor;
@@ -32,10 +33,21 @@ public class MainShellController {
     @FXML
     private void initialize() throws IOException {
         TesseractCliOcrEngine ocrEngine = new TesseractCliOcrEngine();
-        DocumentLibrary.getInstance().configure(
-                new DocumentTextService(new PdfPageTextExtractor(), ocrEngine)
-        );
-        ocrStatusLabel.setText(ocrEngine.availabilityMessage());
+        DocumentLibrary library = DocumentLibrary.getInstance();
+        library.configure(new DocumentTextService(new PdfPageTextExtractor(), ocrEngine));
+
+        int restored = 0;
+        String persistenceNote = "";
+        try {
+            AppPaths.ensureDataDirectory();
+            restored = library.openPersistence(AppPaths.databaseFile());
+            persistenceNote = restored > 0
+                    ? "\n" + restored + " doc(s) in local library"
+                    : "\nLocal library ready";
+        } catch (RuntimeException | IOException exception) {
+            persistenceNote = "\nPersistence unavailable";
+        }
+        ocrStatusLabel.setText(ocrEngine.availabilityMessage() + persistenceNote);
 
         FXMLLoader searchLoader = new FXMLLoader(getClass().getResource("/fxml/search-view.fxml"));
         searchView = searchLoader.load();
@@ -55,9 +67,14 @@ public class MainShellController {
             searchController.refreshLibrarySummary();
             organizeController.refreshStatus();
         });
+        importController.restoreFromLibrary();
 
-        showSearch();
-        setStatus("Listo · " + ocrEngine.availabilityMessage());
+        showImport();
+        if (restored > 0) {
+            setStatus("Ready · " + restored + " document(s) restored · " + ocrEngine.availabilityMessage());
+        } else {
+            setStatus("Ready · " + ocrEngine.availabilityMessage());
+        }
     }
 
     @FXML
@@ -65,7 +82,7 @@ public class MainShellController {
         contentPane.getChildren().setAll(searchView);
         searchController.refreshLibrarySummary();
         setNavActive(searchNavButton);
-        setStatus("Búsqueda en documentos indexados");
+        setStatus("Search across indexed documents");
     }
 
     @FXML
@@ -73,14 +90,14 @@ public class MainShellController {
         contentPane.getChildren().setAll(organizeView);
         organizeController.refreshStatus();
         setNavActive(organizeNavButton);
-        setStatus("Organizar con instrucción · originales intactos");
+        setStatus("Organize with instruction · originals untouched");
     }
 
     @FXML
     private void showImport() {
         contentPane.getChildren().setAll(importView);
         setNavActive(importNavButton);
-        setStatus("Importa PDFs para analizarlos e indexarlos");
+        setStatus("Import PDFs to analyze and index them");
     }
 
     private void setNavActive(Button active) {

@@ -74,7 +74,7 @@ public class ImportController {
 
         pdfTable.setItems(rows);
         pdfTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        pdfTable.setPlaceholder(new Label("Aún no hay PDFs. Arrastra archivos/carpetas o selecciónalos."));
+        pdfTable.setPlaceholder(new Label("No PDFs yet. Drop files/folders or select them."));
         progressIndicator.setVisible(false);
         updateSummary();
 
@@ -82,6 +82,20 @@ public class ImportController {
         dropZone.setOnDragDropped(this::onDragDropped);
         dropZone.setOnDragEntered(e -> dropZone.getStyleClass().add("drop-zone-active"));
         dropZone.setOnDragExited(e -> dropZone.getStyleClass().remove("drop-zone-active"));
+    }
+
+    /** Restaura en la tabla los documentos ya persistidos (sin re-OCR). */
+    void restoreFromLibrary() {
+        rows.clear();
+        loadedHashes.clear();
+        for (IndexedDocument document : library.documents()) {
+            loadedHashes.add(document.sha256());
+            rows.add(ImportedPdfRow.fromStored(document));
+        }
+        updateSummary();
+        if (!rows.isEmpty()) {
+            setStatus("Restored " + rows.size() + " document(s) from the previous session");
+        }
     }
 
     void setStatusListener(Consumer<String> statusListener) {
@@ -97,9 +111,9 @@ public class ImportController {
     @FXML
     private void onSelectPdfs() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Seleccionar PDFs");
+        chooser.setTitle("Select PDFs");
         chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Archivos PDF", "*.pdf", "*.PDF")
+                new FileChooser.ExtensionFilter("PDF files", "*.pdf", "*.PDF")
         );
 
         Window window = dropZone.getScene().getWindow();
@@ -114,7 +128,7 @@ public class ImportController {
     @FXML
     private void onSelectFolder() {
         DirectoryChooser chooser = new DirectoryChooser();
-        chooser.setTitle("Seleccionar carpeta con PDFs");
+        chooser.setTitle("Select folder with PDFs");
 
         Window window = dropZone.getScene().getWindow();
         File folder = chooser.showDialog(window);
@@ -129,7 +143,7 @@ public class ImportController {
     private void onRemoveSelected() {
         ImportedPdfRow selected = pdfTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            setStatus("Selecciona un archivo de la lista para quitarlo.");
+            setStatus("Select a file from the list to remove it.");
             return;
         }
         rows.remove(selected);
@@ -137,7 +151,7 @@ public class ImportController {
         library.removeBySha256(selected.sha256());
         updateSummary();
         onLibraryChanged.run();
-        setStatus("Eliminado: " + selected.fileName());
+        setStatus("Removed: " + selected.fileName());
     }
 
     @FXML
@@ -147,7 +161,7 @@ public class ImportController {
         library.clear();
         updateSummary();
         onLibraryChanged.run();
-        setStatus("Lista vaciada.");
+        setStatus("List cleared.");
     }
 
     private void onDragOver(DragEvent event) {
@@ -186,7 +200,7 @@ public class ImportController {
                     String name = source.getFileName() == null
                             ? String.valueOf(source)
                             : source.getFileName().toString();
-                    errors.add(name + ": no es un archivo PDF.");
+                    errors.add(name + ": is not a PDF file.");
                 }
                 continue;
             }
@@ -199,7 +213,7 @@ public class ImportController {
                     String name = source.getFileName() == null
                             ? String.valueOf(source)
                             : source.getFileName().toString();
-                    errors.add(name + ": no se pudo leer la carpeta (" + exception.getMessage() + ").");
+                    errors.add(name + ": could not read folder (" + exception.getMessage() + ").");
                 }
             }
         }
@@ -221,7 +235,7 @@ public class ImportController {
         }
 
         setBusy(true);
-        setStatus("Analizando e indexando PDFs…");
+        setStatus("Analyzing and indexing PDFs…");
 
         Task<ImportBatchResult> task = new Task<>() {
             @Override
@@ -232,16 +246,17 @@ public class ImportController {
                 int duplicates = 0;
 
                 if (collected.pdfs().isEmpty() && errors.isEmpty()) {
-                    errors.add("No se encontraron archivos .pdf.");
+                    errors.add("No .pdf files were found.");
                 }
 
                 for (Path path : collected.pdfs()) {
                     try {
                         PdfInfo info = analyzerService.analyze(path);
                         if (loadedHashes.contains(info.sha256())
+                                || library.containsSha256(info.sha256())
                                 || accepted.stream().anyMatch(r -> r.sha256().equals(info.sha256()))) {
                             duplicates++;
-                            errors.add(info.fileName() + ": ya está en la lista (duplicado).");
+                            errors.add(info.fileName() + ": already in the list (duplicate).");
                             continue;
                         }
 
@@ -270,9 +285,9 @@ public class ImportController {
             setBusy(false);
 
             setStatus(
-                    "Agregados: " + result.accepted().size()
-                            + " · Duplicados: " + result.duplicates()
-                            + " · Errores: " + result.errors().size()
+                    "Added: " + result.accepted().size()
+                            + " · Duplicates: " + result.duplicates()
+                            + " · Errors: " + result.errors().size()
             );
 
             if (!result.errors().isEmpty()) {
@@ -282,8 +297,8 @@ public class ImportController {
 
         task.setOnFailed(e -> {
             setBusy(false);
-            setStatus("No se pudo completar la importación.");
-            showError("Error inesperado", String.valueOf(task.getException().getMessage()));
+            setStatus("Import could not be completed.");
+            showError("Unexpected error", String.valueOf(task.getException().getMessage()));
         });
 
         Thread worker = new Thread(task, "pdf-import");
@@ -294,8 +309,8 @@ public class ImportController {
     private void updateSummary() {
         int totalPages = rows.stream().mapToInt(ImportedPdfRow::pageCount).sum();
         summaryLabel.setText(
-                rows.size() + (rows.size() == 1 ? " archivo" : " archivos")
-                        + " · " + totalPages + " páginas"
+                rows.size() + (rows.size() == 1 ? " file" : " files")
+                        + " · " + totalPages + " pages"
         );
         removeButton.setDisable(rows.isEmpty());
     }
@@ -311,7 +326,7 @@ public class ImportController {
     }
 
     private void showImportErrors(List<String> errors) {
-        Dialogs.warning(dropZone, "Algunos archivos no se agregaron", String.join("\n", errors));
+        Dialogs.warning(dropZone, "Some files were not added", String.join("\n", errors));
     }
 
     private void showError(String header, String content) {
@@ -335,14 +350,24 @@ public class ImportController {
             );
         }
 
+        static ImportedPdfRow fromStored(IndexedDocument indexed) {
+            return new ImportedPdfRow(
+                    indexed.fileName(),
+                    indexed.sizeBytes(),
+                    indexed.pageCount(),
+                    indexed.sha256(),
+                    statusLabel(indexed) + " · restored"
+            );
+        }
+
         private static String statusLabel(IndexedDocument indexed) {
             long ocrPages = indexed.pages().stream()
                     .filter(page -> page.source() == com.chong.expedientes.domain.model.PageContent.TextSource.OCR)
                     .count();
             return switch (indexed.status()) {
-                case INDEXED -> ocrPages > 0 ? "Indexado (OCR)" : "Indexado";
-                case PARTIAL -> "Parcial";
-                case FAILED -> "Sin texto";
+                case INDEXED -> ocrPages > 0 ? "Indexed (OCR)" : "Indexed";
+                case PARTIAL -> "Partial";
+                case FAILED -> "No text";
             };
         }
 
@@ -357,7 +382,7 @@ public class ImportController {
         }
 
         String pagesLabel() {
-            return pageCount + (pageCount == 1 ? " página" : " páginas");
+            return pageCount + (pageCount == 1 ? " page" : " pages");
         }
     }
 

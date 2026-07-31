@@ -53,7 +53,7 @@ public class PdfAnalyzerService {
 
         } catch (IOException exception) {
             throw new PdfAnalysisException(
-                    "No fue posible analizar el PDF: " + path,
+                    "Could not analyze PDF: " + path,
                     exception
             );
         }

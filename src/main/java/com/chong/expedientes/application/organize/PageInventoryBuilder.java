@@ -69,7 +69,7 @@ public class PageInventoryBuilder {
                     .append('\n');
         }
         if (pages.size() > maxPages) {
-            sb.append("... (").append(pages.size() - maxPages).append(" páginas más omitidas)\n");
+            sb.append("... (").append(pages.size() - maxPages).append(" more pages omitted)\n");
         }
         return sb.toString();
     }

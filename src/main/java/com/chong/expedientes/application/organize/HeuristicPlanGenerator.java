@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Genera planes sin LLM para instrucciones comunes en español.
+ * Generates plans without an LLM for common organization instructions.
  * Cada llamada reinterpreta la instrucción completa (no reutiliza planes previos).
  */
 public class HeuristicPlanGenerator {
@@ -33,7 +33,7 @@ public class HeuristicPlanGenerator {
     public OrganizationPlan generate(String instruction, List<PageFacts> pages) {
         String normalized = TextNormalizer.normalize(instruction == null ? "" : instruction);
         if (pages.isEmpty()) {
-            return new OrganizationPlan(instruction, "No hay páginas indexadas", "heuristic", List.of());
+            return new OrganizationPlan(instruction, "No indexed pages", "heuristic", List.of());
         }
 
         Intent intent = Intent.from(normalized);
@@ -52,8 +52,8 @@ public class HeuristicPlanGenerator {
         }
 
         if (intent.combineAll() && !intent.folioRelated()) {
-            return singlePdf(instruction, pages, "documento_combinado.pdf",
-                    "Se unieron todas las páginas en un solo PDF.");
+            return singlePdf(instruction, pages, "combined_document.pdf",
+                    "All pages were merged into a single PDF.");
         }
 
         // Un solo PDF ordenado por folio (+ orden interno si existe).
@@ -67,7 +67,7 @@ public class HeuristicPlanGenerator {
         if (folioTarget.isPresent()) {
             String target = folioTarget.get();
             return filterByText(instruction, pages, target, "folio_" + safe(target) + ".pdf",
-                    "Páginas relacionadas con folio " + target);
+                    "Pages related to folio " + target);
         }
 
         boolean asksCustomFileName = extractOutputFileName(instruction).isPresent();
@@ -77,7 +77,7 @@ public class HeuristicPlanGenerator {
                     .orElse(extractTopic(instruction).orElse("contrato"));
             return filterByText(instruction, pages, topic,
                     safe(topic) + ".pdf",
-                    "Páginas que mencionan \"" + topic + "\"");
+                    "Pages that mention \"" + topic + "\"");
         }
 
         boolean hasFolios = pages.stream().anyMatch(p -> p.entities().primaryFolio().isPresent());
@@ -87,8 +87,8 @@ public class HeuristicPlanGenerator {
         if (hasFolios && intent.folioRelated()) {
             return groupByFolio(instruction, pages, intent.nameByPerson());
         }
-        return singlePdf(instruction, pages, "organizado.pdf",
-                "No se detectó un criterio claro; se generó un PDF con todas las páginas.");
+        return singlePdf(instruction, pages, "organized.pdf",
+                "No clear criterion detected; generated one PDF with all pages.");
     }
 
     /**
@@ -116,11 +116,11 @@ public class HeuristicPlanGenerator {
 
         long withFolio = pages.stream().filter(p -> p.entities().primaryFolio().isPresent()).count();
         long withOrden = pages.stream().filter(p -> p.entities().internalOrder().isPresent()).count();
-        String fileName = extractOutputFileName(instruction).orElse("folios_ordenados.pdf");
-        String summary = "1 PDF con " + ordered.size() + " páginas · folio ascendente"
-                + (withOrden > 0 ? " + orden interno" : "")
-                + " (" + withFolio + " con folio"
-                + (withOrden > 0 ? ", " + withOrden + " con orden interno" : "")
+        String fileName = extractOutputFileName(instruction).orElse("folios_sorted.pdf");
+        String summary = "1 PDF with " + ordered.size() + " pages · folio ascending"
+                + (withOrden > 0 ? " + internal order" : "")
+                + " (" + withFolio + " with folio"
+                + (withOrden > 0 ? ", " + withOrden + " with internal order" : "")
                 + ")";
 
         return new OrganizationPlan(
@@ -162,24 +162,24 @@ public class HeuristicPlanGenerator {
                     String person = primaryPersonName(groupPages).orElse("");
                     String reason = "Folio " + entry.getKey()
                             + (person.isBlank() ? "" : " · " + person)
-                            + " · " + groupPages.size() + " págs. (orden interno)";
+                            + " · " + groupPages.size() + " pages (internal order)";
                     return toOperation(fileName, groupPages, reason);
                 })
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (!unknown.isEmpty()) {
             operations.add(toOperation(
-                    uniqueName("sin_folio", usedNames),
+                    uniqueName("unfoliated", usedNames),
                     sortPagesWithinFolio(unknown),
-                    "Páginas sin folio detectado"
+                    "Pages with no folio detected"
             ));
         }
 
         return new OrganizationPlan(
                 instruction,
-                "Un PDF por folio: " + groups.size() + " archivo(s)"
-                        + (nameByPerson ? " nombrados por persona" : "")
-                        + (unknown.isEmpty() ? "" : " + sin_folio"),
+                "One PDF per folio: " + groups.size() + " file(s)"
+                        + (nameByPerson ? " named by person" : "")
+                        + (unknown.isEmpty() ? "" : " + unfoliated"),
                 "heuristic",
                 operations
         );
@@ -217,22 +217,22 @@ public class HeuristicPlanGenerator {
                     return toOperation(
                             fileName,
                             groupPages,
-                            "Expediente " + entry.getKey()
+                            "Case file " + entry.getKey()
                     );
                 })
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (!unknown.isEmpty()) {
             operations.add(toOperation(
-                    uniqueName("sin_expediente", usedNames),
+                    uniqueName("no_case_file", usedNames),
                     sortPagesWithinFolio(unknown),
-                    "Páginas sin número de expediente"
+                    "Pages with no case-file number"
             ));
         }
 
         return new OrganizationPlan(
                 instruction,
-                "Agrupado por expediente: " + groups.size() + " PDF(s)",
+                "Grouped by case file: " + groups.size() + " PDF(s)",
                 "heuristic",
                 operations
         );
@@ -257,21 +257,21 @@ public class HeuristicPlanGenerator {
                 .map(entry -> toOperation(
                         uniqueName(safe(entry.getKey()), usedNames),
                         sortPagesWithinFolio(entry.getValue()),
-                        "Tipo: " + entry.getKey()
+                        "Type: " + entry.getKey()
                 ))
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (!unknown.isEmpty()) {
             operations.add(toOperation(
-                    uniqueName("otros", usedNames),
+                    uniqueName("other", usedNames),
                     sortPagesWithinFolio(unknown),
-                    "Sin tipo detectado"
+                    "No type detected"
             ));
         }
 
         return new OrganizationPlan(
                 instruction,
-                "Agrupado por tipo de documento: " + operations.size() + " PDF(s)",
+                "Grouped by document type: " + operations.size() + " PDF(s)",
                 "heuristic",
                 operations
         );
@@ -342,7 +342,7 @@ public class HeuristicPlanGenerator {
         if (matched.isEmpty()) {
             return new OrganizationPlan(
                     instruction,
-                    "No se encontraron páginas para: " + topic,
+                    "No pages found for: " + topic,
                     "heuristic",
                     List.of()
             );
@@ -350,7 +350,7 @@ public class HeuristicPlanGenerator {
 
         return new OrganizationPlan(
                 instruction,
-                reason + " (" + matched.size() + " páginas)",
+                reason + " (" + matched.size() + " pages)",
                 "heuristic",
                 List.of(toOperation(fileName, sortPagesWithinFolio(matched), reason))
         );
@@ -523,7 +523,13 @@ public class HeuristicPlanGenerator {
                     "agrupa por folio",
                     "agrupar por folio",
                     "cada folio en",
-                    "un expediente por folio"
+                    "un expediente por folio",
+                    "one pdf per folio",
+                    "pdf per folio",
+                    "split by folio",
+                    "separate by folio",
+                    "group by folio",
+                    "one file per folio"
             );
 
             boolean splitByExpediente = containsAny(normalized,
@@ -532,15 +538,23 @@ public class HeuristicPlanGenerator {
                     "pdf por cada expediente",
                     "agrupa por expediente",
                     "agrupar por expediente",
-                    "separa por expediente"
+                    "separa por expediente",
+                    "one pdf per case",
+                    "one pdf per case file",
+                    "group by case",
+                    "group by case file",
+                    "split by case",
+                    "separate by case file"
             );
 
             boolean splitByType = containsAny(normalized,
-                    "por tipo", "tipo de documento", "por cada tipo"
+                    "por tipo", "tipo de documento", "por cada tipo",
+                    "by type", "document type", "per type", "group by type"
             );
 
             boolean combineAll = containsAny(normalized,
-                    "combina", "une", "unir", "todo junto", "mezcla", "fusiona"
+                    "combina", "une", "unir", "todo junto", "mezcla", "fusiona",
+                    "combine", "merge", "all together", "single file with all"
             );
 
             boolean folioRelated = containsAny(normalized,
@@ -551,13 +565,15 @@ public class HeuristicPlanGenerator {
                     "ordena", "ordenar", "ordenados", "ordenalos", "ordenarlos",
                     "acomoda", "acomodar", "acomodados", "acomodalos",
                     "menor a mayor", "ascendente", "orden interno", "numero interno",
-                    "número interno"
+                    "número interno",
+                    "sort", "sorted", "ascending", "internal order", "lowest to highest"
             );
 
-            // "un pdf" solo cuenta como uno si NO pide separación.
+            // "one pdf" counts as single only when not asking to split.
             boolean wantsSingle = !splitByFolio && !splitByExpediente && containsAny(normalized,
                     "un solo pdf", "un unico pdf", "un único pdf", "solo un pdf",
-                    "todo en un pdf", "todo en un archivo", "un unico archivo", "un solo archivo"
+                    "todo en un pdf", "todo en un archivo", "un unico archivo", "un solo archivo",
+                    "one pdf", "a single pdf", "only one pdf", "everything in one pdf"
             );
 
             boolean nameByPerson = containsAny(normalized,
@@ -571,7 +587,11 @@ public class HeuristicPlanGenerator {
                     "nombre de la persona que",
                     "por el nombre",
                     "con el nombre de",
-                    "como el nombre"
+                    "como el nombre",
+                    "named by person",
+                    "person name",
+                    "by the person name",
+                    "using the name"
             );
 
             return new Intent(

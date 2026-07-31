@@ -11,19 +11,19 @@ public class PdfFileValidator {
     public void validate(Path path) {
         if (path == null) {
             throw new PdfAnalysisException(
-                    "La ruta del archivo no puede ser nula"
+                    "File path cannot be null"
             );
         }
 
         if (!Files.exists(path)) {
             throw new PdfAnalysisException(
-                    "El archivo no existe: " + path
+                    "File does not exist: " + path
             );
         }
 
         if (!Files.isRegularFile(path)) {
             throw new PdfAnalysisException(
-                    "La ruta no corresponde a un archivo: " + path
+                    "Path is not a file: " + path
             );
         }
 
@@ -33,7 +33,7 @@ public class PdfFileValidator {
 
         if (!fileName.endsWith(".pdf")) {
             throw new PdfAnalysisException(
-                    "El archivo debe tener extensión PDF: " + fileName
+                    "File must have a PDF extension: " + fileName
             );
         }
     }

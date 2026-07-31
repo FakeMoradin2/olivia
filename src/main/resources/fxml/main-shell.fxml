@@ -21,16 +21,16 @@
 
             <VBox spacing="2">
                 <Label text="Oliv.ia" styleClass="sidebar-brand"/>
-                <Label text="Local · PDF · OCR · IA" styleClass="sidebar-brand-sub"/>
+                <Label text="Local · PDF · OCR · AI" styleClass="sidebar-brand-sub"/>
             </VBox>
 
             <Region prefHeight="18"/>
 
-            <Button fx:id="searchNavButton" text="Búsqueda" onAction="#showSearch"
+            <Button fx:id="importNavButton" text="Import" onAction="#showImport"
                     maxWidth="Infinity" alignment="BASELINE_LEFT" styleClass="nav-button"/>
-            <Button fx:id="organizeNavButton" text="Organizar" onAction="#showOrganize"
+            <Button fx:id="organizeNavButton" text="Organize" onAction="#showOrganize"
                     maxWidth="Infinity" alignment="BASELINE_LEFT" styleClass="nav-button"/>
-            <Button fx:id="importNavButton" text="Importar" onAction="#showImport"
+            <Button fx:id="searchNavButton" text="Search" onAction="#showSearch"
                     maxWidth="Infinity" alignment="BASELINE_LEFT" styleClass="nav-button"/>
 
             <Region VBox.vgrow="ALWAYS"/>
@@ -49,9 +49,9 @@
                 <Insets top="10" right="20" bottom="10" left="20"/>
             </padding>
             <Label text="●" styleClass="status-dot"/>
-            <Label fx:id="shellStatusLabel" text="Listo" styleClass="status-text"/>
+            <Label fx:id="shellStatusLabel" text="Ready" styleClass="status-text"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label text="Los originales no se modifican" styleClass="status-safe"/>
+            <Label text="Originals are never modified" styleClass="status-safe"/>
         </HBox>
     </bottom>
 </BorderPane>

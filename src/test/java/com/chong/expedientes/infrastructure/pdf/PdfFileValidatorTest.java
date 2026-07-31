@@ -27,7 +27,7 @@ class PdfFileValidatorTest {
         );
 
         assertEquals(
-                "La ruta del archivo no puede ser nula",
+                "File path cannot be null",
                 exception.getMessage()
         );
     }
@@ -42,7 +42,7 @@ class PdfFileValidatorTest {
         );
 
         assertEquals(
-                "El archivo no existe: " + nonexistentFile,
+                "File does not exist: " + nonexistentFile,
                 exception.getMessage()
         );
     }
@@ -55,7 +55,7 @@ class PdfFileValidatorTest {
         );
 
         assertEquals(
-                "La ruta no corresponde a un archivo: " + tempDir,
+                "Path is not a file: " + tempDir,
                 exception.getMessage()
         );
     }
@@ -74,7 +74,7 @@ class PdfFileValidatorTest {
         );
 
         assertEquals(
-                "El archivo debe tener extensión PDF: documento.txt",
+                "File must have a PDF extension: documento.txt",
                 exception.getMessage()
         );
     }

@@ -84,8 +84,8 @@ public class TesseractCliOcrEngine implements OcrEngine {
 
     public String availabilityMessage() {
         return isAvailable()
-                ? "OCR activo (" + languages.toUpperCase(Locale.ROOT) + ")"
-                : "OCR no disponible (brew install tesseract tesseract-lang)";
+                ? "OCR active (" + languages.toUpperCase(Locale.ROOT) + ")"
+                : "OCR unavailable (brew install tesseract tesseract-lang)";
     }
 
     public String commandPath() {

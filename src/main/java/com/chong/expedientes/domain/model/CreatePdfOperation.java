@@ -15,7 +15,7 @@ public record CreatePdfOperation(
             throw new IllegalArgumentException("outputFileName requerido");
         }
         if (pages == null || pages.isEmpty()) {
-            throw new IllegalArgumentException("pages no puede estar vacío");
+            throw new IllegalArgumentException("pages cannot be empty");
         }
         pages = List.copyOf(pages);
         reason = reason == null ? "" : reason;

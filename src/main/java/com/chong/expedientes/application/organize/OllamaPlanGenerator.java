@@ -17,27 +17,28 @@ import java.util.stream.Collectors;
 public class OllamaPlanGenerator {
 
     private static final String SYSTEM = """
-            Eres un planificador de organización de PDFs. NO eres un chatbot.
-            Responde SOLO JSON válido con esta forma exacta:
+            You are a PDF organization planner. You are NOT a chatbot.
+            Reply with valid JSON ONLY in this exact shape:
             {
-              "summary": "texto corto",
+              "summary": "short text",
               "operations": [
                 {
-                  "outputFileName": "nombre.pdf",
-                  "reason": "por qué",
+                  "outputFileName": "name.pdf",
+                  "reason": "why",
                   "pages": [
                     {"documentId":"D0","pageNumber":1}
                   ]
                 }
               ]
             }
-            Reglas estrictas:
-            - Usa SOLO documentId del catálogo (D0, D1, D2...). NUNCA inventes UUIDs.
-            - pageNumber debe existir en el catálogo para ese documentId.
-            - No inventes páginas ni documentos.
-            - Si no especifican nombre, inventa uno descriptivo con folio/tipo.
-            - Ordena páginas según la instrucción.
-            - Puedes crear uno o varios PDFs.
+            Strict rules:
+            - Use ONLY documentId values from the catalog (D0, D1, D2...). NEVER invent UUIDs.
+            - pageNumber must exist in the catalog for that documentId.
+            - Do not invent pages or documents.
+            - If no file name is specified, invent a descriptive one with folio/type.
+            - Order pages according to the instruction.
+            - You may create one or several PDFs.
+            - Write summary and reason in English.
             """;
 
     private final OllamaClient client;
@@ -93,15 +94,15 @@ public class OllamaPlanGenerator {
         String catalog = inventoryBuilder.toCompactCatalog(pages, 250, idToAlias);
         String allowedIds = String.join(", ", aliasToId.keySet());
         String user = """
-                Instrucción del usuario:
+                User instruction:
                 %s
                 
-                documentId permitidos: %s
+                Allowed documentId values: %s
                 
-                Catálogo de páginas (documentId|archivo|página|campos|snippet):
+                Page catalog (documentId|file|page|fields|snippet):
                 %s
                 
-                Genera el plan JSON usando SOLO esos documentId.
+                Generate the JSON plan using ONLY those documentId values.
                 """.formatted(instruction, allowedIds, catalog);
 
         return client.chatJson(SYSTEM, user)

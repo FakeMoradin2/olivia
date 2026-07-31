@@ -23,10 +23,10 @@ public class PlanValidator {
 
     public OrganizationPlan validate(OrganizationPlan plan, List<IndexedDocument> documents) {
         if (plan == null) {
-            throw new IllegalArgumentException("El plan es nulo");
+            throw new IllegalArgumentException("Plan is null");
         }
         if (plan.operations().isEmpty()) {
-            throw new IllegalArgumentException("El plan no tiene operaciones");
+            throw new IllegalArgumentException("Plan has no operations");
         }
 
         Map<String, IndexedDocument> byId = documents.stream()
@@ -36,24 +36,24 @@ public class PlanValidator {
         for (CreatePdfOperation operation : plan.operations()) {
             String name = sanitizeFileName(operation.outputFileName());
             if (!SAFE_NAME.matcher(name).matches()) {
-                throw new IllegalArgumentException("Nombre de archivo no permitido: " + name);
+                throw new IllegalArgumentException("File name not allowed: " + name);
             }
             if (!usedNames.add(name.toLowerCase(Locale.ROOT))) {
-                throw new IllegalArgumentException("Nombre duplicado en el plan: " + name);
+                throw new IllegalArgumentException("Duplicate name in plan: " + name);
             }
             if (operation.pages().isEmpty()) {
-                throw new IllegalArgumentException("Operación sin páginas: " + name);
+                throw new IllegalArgumentException("Operation has no pages: " + name);
             }
             for (SourcePageRef ref : operation.pages()) {
                 IndexedDocument doc = byId.get(ref.documentId());
                 if (doc == null) {
                     throw new IllegalArgumentException(
-                            "Documento desconocido en plan: " + ref.documentId()
+                            "Unknown document in plan: " + ref.documentId()
                     );
                 }
                 if (ref.pageNumber() > doc.pageCount()) {
                     throw new IllegalArgumentException(
-                            "Página fuera de rango: " + doc.fileName() + " p" + ref.pageNumber()
+                            "Page out of range: " + doc.fileName() + " p" + ref.pageNumber()
                     );
                 }
             }
@@ -76,7 +76,7 @@ public class PlanValidator {
     }
 
     static String sanitizeFileName(String raw) {
-        String name = raw == null ? "salida.pdf" : raw.trim();
+        String name = raw == null ? "output.pdf" : raw.trim();
         name = name.replaceAll("[\\\\/:*?\"<>|]", "_");
         if (!name.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             name = name + ".pdf";

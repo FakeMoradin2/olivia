@@ -119,7 +119,7 @@ public class OrganizeController {
         previewTable.setEditable(false);
         previewTable.getSelectionModel().setSelectionMode(javafx.scene.control.SelectionMode.SINGLE);
         previewTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        previewTable.setPlaceholder(new Label("Aquí verás los PDFs propuestos para revisarlos."));
+        previewTable.setPlaceholder(new Label("Proposed PDFs will appear here for review."));
         previewTable.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) ->
                 openPreviewButton.setDisable(selected == null || selected.previewPath() == null));
 
@@ -127,7 +127,7 @@ public class OrganizeController {
         openPreviewButton.setDisable(true);
         exportButton.setDisable(true);
 
-        Path defaultOut = Path.of(System.getProperty("user.home"), "Oliv.ia", "salida");
+        Path defaultOut = Path.of(System.getProperty("user.home"), "Oliv.ia", "output");
         outputDirectory = defaultOut;
         outputDirField.setText(defaultOut.toString());
 
@@ -138,14 +138,14 @@ public class OrganizeController {
     private void onMarkAllExport() {
         previewRows.forEach(row -> row.exportProperty().set(true));
         previewTable.refresh();
-        setStatus("Todos marcados para exportar");
+        setStatus("All marked for export");
     }
 
     @FXML
     private void onUnmarkAllExport() {
         previewRows.forEach(row -> row.exportProperty().set(false));
         previewTable.refresh();
-        setStatus("Ninguno marcado para exportar");
+        setStatus("None marked for export");
     }
 
     void setStatusListener(Consumer<String> statusListener) {
@@ -184,19 +184,19 @@ public class OrganizeController {
     private void onOrganize() {
         List<IndexedDocument> selected = selectedDocuments();
         if (selected.isEmpty()) {
-            showError("Sin PDFs", "Selecciona al menos un PDF de la lista izquierda.");
+            showError("No PDFs", "Select at least one PDF from the list on the left.");
             return;
         }
 
         String instruction = instructionArea.getText() == null ? "" : instructionArea.getText().trim();
         if (instruction.isBlank()) {
-            showError("Instrucción vacía", "Escribe qué quieres hacer con esos PDFs.");
+            showError("Empty instruction", "Describe what you want to do with those PDFs.");
             return;
         }
 
         setBusy(true);
-        setStatus("Organizando con la instrucción actual…");
-        planSummaryLabel.setText("Procesando instrucción nueva…");
+        setStatus("Organizing with the current instruction…");
+        planSummaryLabel.setText("Processing new instruction…");
         clearReview();
 
         Task<OrganizePreview> task = new Task<>() {
@@ -230,7 +230,7 @@ public class OrganizeController {
             previewRows.setAll(rows);
             planSummaryLabel.setText(
                     preview.plan().summary()
-                            + " · Revisa y marca qué exportar. Nada se guarda en tu carpeta aún."
+                            + " · Review and mark what to export. Nothing is saved to your folder yet."
             );
             exportButton.setDisable(false);
             openPreviewButton.setDisable(previewRows.isEmpty());
@@ -238,16 +238,16 @@ public class OrganizeController {
                 previewTable.getSelectionModel().selectFirst();
             }
             setBusy(false);
-            setStatus("Revisión lista · " + previewRows.size() + " PDF(s) propuestos");
+            setStatus("Review ready · " + previewRows.size() + " proposed PDF(s)");
         });
 
         task.setOnFailed(e -> {
             clearReview();
             setBusy(false);
             String message = String.valueOf(task.getException().getMessage());
-            planSummaryLabel.setText("No se pudo organizar");
+            planSummaryLabel.setText("Could not organize");
             setStatus(message);
-            showError("No se pudo organizar", message);
+            showError("Could not organize", message);
         });
 
         Thread worker = new Thread(task, "organize-preview");
@@ -259,7 +259,7 @@ public class OrganizeController {
     private void onOpenPreview() {
         PreviewRow selected = previewTable.getSelectionModel().getSelectedItem();
         if (selected == null || selected.previewPath() == null) {
-            setStatus("Selecciona un PDF propuesto para abrirlo.");
+            setStatus("Select a proposed PDF to open it.");
             return;
         }
         openFile(selected.previewPath());
@@ -268,7 +268,7 @@ public class OrganizeController {
     @FXML
     private void onChooseOutputDir() {
         DirectoryChooser chooser = new DirectoryChooser();
-        chooser.setTitle("Carpeta de exportación");
+        chooser.setTitle("Export folder");
         Window window = instructionArea.getScene().getWindow();
         File folder = chooser.showDialog(window);
         if (folder == null) {
@@ -276,13 +276,13 @@ public class OrganizeController {
         }
         outputDirectory = folder.toPath();
         outputDirField.setText(outputDirectory.toString());
-        setStatus("Exportación: " + outputDirectory);
+        setStatus("Export: " + outputDirectory);
     }
 
     @FXML
     private void onExport() {
         if (currentPlan == null || previewRows.isEmpty()) {
-            showError("Sin revisión", "Primero organiza y revisa los PDFs propuestos.");
+            showError("No review yet", "Organize and review the proposed PDFs first.");
             return;
         }
 
@@ -290,7 +290,7 @@ public class OrganizeController {
                 .filter(PreviewRow::isExport)
                 .toList();
         if (approved.isEmpty()) {
-            showError("Nada marcado", "Marca al menos un PDF en la columna Exportar.");
+            showError("Nothing marked", "Mark at least one PDF in the Export column.");
             return;
         }
 
@@ -300,7 +300,7 @@ public class OrganizeController {
         }
 
         setBusy(true);
-        setStatus("Exportando…");
+        setStatus("Exporting…");
 
         Task<List<Path>> task = new Task<>() {
             @Override
@@ -310,7 +310,7 @@ public class OrganizeController {
                 for (PreviewRow row : approved) {
                     Path preview = previewPathsByName.get(row.outputName());
                     if (preview == null || !Files.exists(preview)) {
-                        throw new IOException("Vista previa no encontrada: " + row.outputName());
+                        throw new IOException("Preview not found: " + row.outputName());
                     }
                     Path target = uniquePath(out.resolve(row.outputName()));
                     Files.copy(preview, target, StandardCopyOption.REPLACE_EXISTING);
@@ -323,12 +323,12 @@ public class OrganizeController {
         task.setOnSucceeded(e -> {
             List<Path> exported = task.getValue();
             setBusy(false);
-            setStatus("Exportados " + exported.size() + " PDF(s)");
+            setStatus("Exported " + exported.size() + " PDF(s)");
             Dialogs.info(
                     instructionArea,
-                    "Exportación lista",
-                    exported.size() + " archivo(s) guardados en:\n" + out
-                            + "\n\nLos originales no fueron modificados."
+                    "Export complete",
+                    exported.size() + " file(s) saved to:\n" + out
+                            + "\n\nOriginals were not modified."
             );
             try {
                 if (Desktop.isDesktopSupported()) {
@@ -342,8 +342,8 @@ public class OrganizeController {
         task.setOnFailed(e -> {
             setBusy(false);
             String message = String.valueOf(task.getException().getMessage());
-            setStatus("Error al exportar");
-            showError("No se pudo exportar", message);
+            setStatus("Export error");
+            showError("Could not export", message);
         });
 
         Thread worker = new Thread(task, "organize-export");
@@ -384,8 +384,7 @@ public class OrganizeController {
 
     private void updateSelectionLabel() {
         long count = documents.stream().filter(SelectableDocument::isSelected).count();
-        selectionLabel.setText(count + (count == 1 ? " seleccionado" : " seleccionados")
-                + " de " + documents.size());
+        selectionLabel.setText(count + " selected of " + documents.size());
     }
 
     private void updateInventoryLabel() {
@@ -393,7 +392,7 @@ public class OrganizeController {
         int pages = selected.stream().mapToInt(IndexedDocument::pageCount).sum();
         inventoryLabel.setText(
                 selected.size() + (selected.size() == 1 ? " PDF" : " PDFs")
-                        + " · " + pages + " páginas"
+                        + " · " + pages + " pages"
         );
     }
 
@@ -411,7 +410,7 @@ public class OrganizeController {
             outputDirectory = Path.of(typed);
         }
         if (outputDirectory == null) {
-            showError("Carpeta de exportación", "Elige dónde guardar los PDFs finales.");
+            showError("Export folder", "Choose where to save the final PDFs.");
             return null;
         }
         return outputDirectory;
@@ -442,7 +441,7 @@ public class OrganizeController {
                 setStatus(path.toString());
             }
         } catch (Exception exception) {
-            showError("No se pudo abrir", exception.getMessage());
+            showError("Could not open", exception.getMessage());
         }
     }
 
@@ -495,7 +494,7 @@ public class OrganizeController {
 
         @Override
         public String toString() {
-            return document.fileName() + " (" + document.pageCount() + " pág.)";
+            return document.fileName() + " (" + document.pageCount() + " p.)";
         }
     }
 

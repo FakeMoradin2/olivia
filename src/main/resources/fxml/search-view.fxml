@@ -6,6 +6,7 @@
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -19,34 +20,52 @@
     </padding>
 
     <VBox spacing="6">
-        <Label text="Búsqueda" styleClass="page-title"/>
-        <Label text="Busca una palabra o frase en todos los PDFs indexados. Verás en qué documento y página aparece."
+        <Label text="Search" styleClass="page-title"/>
+        <Label text="Search for an exact word or phrase, or describe a context and let AI help you find it."
                styleClass="page-subtitle" wrapText="true"/>
     </VBox>
 
     <HBox spacing="10" alignment="CENTER_LEFT" styleClass="search-bar">
-        <TextField fx:id="queryField" promptText="Ej. número de expediente, nombre, cláusula…"
+        <TextField fx:id="queryField" promptText="e.g. case number, name, clause…"
                    HBox.hgrow="ALWAYS" styleClass="search-input" onAction="#onSearch"/>
-        <Button text="Buscar" onAction="#onSearch" styleClass="btn-primary"/>
+        <Button text="Search" onAction="#onSearch" styleClass="btn-primary"/>
         <ProgressIndicator fx:id="progressIndicator" prefWidth="26" prefHeight="26"/>
     </HBox>
 
+    <VBox spacing="8" styleClass="table-card">
+        <padding>
+            <Insets top="12" right="12" bottom="12" left="12"/>
+        </padding>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Don't remember the exact term?" styleClass="section-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="aiStatusLabel" text="AI: …" styleClass="summary-chip"/>
+        </HBox>
+        <TextArea fx:id="contextArea"
+                  promptText="Describe what you remember: e.g. “the lease agreement for María from last year”, “the page with folio EXP-2026…”, “something about withheld VAT”…"
+                  wrapText="true" prefRowCount="3" styleClass="instruction-input"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Button fx:id="aiSearchButton" text="Search with AI" onAction="#onContextualSearch" styleClass="btn-secondary"/>
+            <Label text="AI interprets your context and suggests pages/terms." styleClass="page-subtitle" wrapText="true"/>
+        </HBox>
+    </VBox>
+
     <HBox spacing="12" alignment="CENTER_LEFT">
-        <Label fx:id="resultSummaryLabel" text="Escribe algo para buscar" styleClass="section-label"/>
+        <Label fx:id="resultSummaryLabel" text="Type something to search" styleClass="section-label"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="librarySummaryLabel" text="0 documentos indexados" styleClass="summary-chip"/>
+        <Label fx:id="librarySummaryLabel" text="0 indexed documents" styleClass="summary-chip"/>
     </HBox>
 
     <VBox spacing="8" VBox.vgrow="ALWAYS" styleClass="table-card">
         <padding>
             <Insets top="12" right="12" bottom="12" left="12"/>
         </padding>
-        <Label text="Resultados" styleClass="section-label"/>
+        <Label text="Results" styleClass="section-label"/>
         <TableView fx:id="resultsTable" VBox.vgrow="ALWAYS" styleClass="pdf-table">
             <columns>
-                <TableColumn fx:id="fileColumn" text="Documento" prefWidth="220"/>
-                <TableColumn fx:id="pageColumn" text="Página" prefWidth="90"/>
-                <TableColumn fx:id="snippetColumn" text="Contexto" prefWidth="420"/>
+                <TableColumn fx:id="fileColumn" text="Document" prefWidth="220"/>
+                <TableColumn fx:id="pageColumn" text="Page" prefWidth="90"/>
+                <TableColumn fx:id="snippetColumn" text="Snippet" prefWidth="420"/>
             </columns>
         </TableView>
     </VBox>

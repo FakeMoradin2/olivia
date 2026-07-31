@@ -38,7 +38,7 @@ public class OrganizationService {
                 library,
                 new PageInventoryBuilder(new EntityDetector()),
                 new HeuristicPlanGenerator(),
-                new OllamaPlanGenerator(new OllamaClient(), new PageInventoryBuilder(new EntityDetector()), new PlanJsonParser()),
+                new OllamaPlanGenerator(OllamaClient.shared(), new PageInventoryBuilder(new EntityDetector()), new PlanJsonParser()),
                 new PlanValidator(),
                 new PlanSanitizer(),
                 new PdfAssemblyService()
@@ -64,7 +64,7 @@ public class OrganizationService {
     }
 
     public String plannerStatus() {
-        return "Heurística rápida · IA solo en instrucciones abiertas";
+        return "Fast heuristics · AI only for open-ended instructions";
     }
 
     public List<IndexedDocument> documents() {
@@ -82,7 +82,7 @@ public class OrganizationService {
     public OrganizationPlan createPlan(String instruction, List<IndexedDocument> selectedDocuments) {
         List<IndexedDocument> documents = requireSelected(selectedDocuments);
         if (instruction == null || instruction.isBlank()) {
-            throw new IllegalArgumentException("Escribe una instrucción de organización.");
+            throw new IllegalArgumentException("Enter an organization instruction.");
         }
 
         List<PageFacts> pages = inventoryBuilder.build(documents);
@@ -95,7 +95,7 @@ public class OrganizationService {
                     .orElse(heuristic);
             if (sanitized.isEmpty()) {
                 throw new IllegalStateException(
-                        "No se pudo organizar. Revisa la instrucción o el texto indexado."
+                        "Could not organize. Check the instruction or indexed text."
                 );
             }
             return planValidator.validate(sanitized, documents);
@@ -116,7 +116,7 @@ public class OrganizationService {
 
         if (sanitizedHeuristic.isEmpty()) {
             throw new IllegalStateException(
-                    "No se pudo organizar con páginas. Revisa la instrucción o el texto/OCR indexado."
+                    "Could not organize pages. Check the instruction or indexed text/OCR."
             );
         }
 
@@ -156,7 +156,7 @@ public class OrganizationService {
             Path file = assemblyService.createPdf(operation, byId, outputDirectory);
             generated.add(file);
             warnings.add(operation.outputFileName() + ": " + operation.pages().size()
-                    + " páginas · " + operation.reason());
+                    + " pages · " + operation.reason());
         }
 
         return new OrganizationResult(validated, generated, warnings);
@@ -177,7 +177,7 @@ public class OrganizationService {
         for (SourcePageRef ref : operation.pages()) {
             IndexedDocument doc = byId.get(ref.documentId());
             String name = doc == null ? ref.documentId() : doc.fileName();
-            lines.add(name + " · página " + ref.pageNumber());
+            lines.add(name + " · page " + ref.pageNumber());
         }
         return List.copyOf(lines);
     }
@@ -200,7 +200,7 @@ public class OrganizationService {
 
     private static List<IndexedDocument> requireSelected(List<IndexedDocument> selectedDocuments) {
         if (selectedDocuments == null || selectedDocuments.isEmpty()) {
-            throw new IllegalStateException("Selecciona al menos un PDF para organizar.");
+            throw new IllegalStateException("Select at least one PDF to organize.");
         }
         return List.copyOf(selectedDocuments);
     }
