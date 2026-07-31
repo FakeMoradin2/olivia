@@ -1,11 +1,20 @@
 module com.chong.expedientes {
+    requires java.desktop;
     requires javafx.controls;
     requires javafx.fxml;
     requires org.apache.pdfbox;
 
     opens com.chong.expedientes to javafx.fxml;
+    opens com.chong.expedientes.ui.controller to javafx.fxml;
+
     exports com.chong.expedientes;
+    exports com.chong.expedientes.domain.model;
     exports com.chong.expedientes.exception;
+    exports com.chong.expedientes.application;
+    exports com.chong.expedientes.application.search;
     exports com.chong.expedientes.infrastructure.pdf;
     exports com.chong.expedientes.infrastructure.pdf.filysystem;
+    exports com.chong.expedientes.infrastructure.ocr;
+    exports com.chong.expedientes.ui.controller;
+    exports com.chong.expedientes.util;
 }

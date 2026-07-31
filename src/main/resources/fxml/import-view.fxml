@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.chong.expedientes.ui.controller.ImportController"
+      spacing="18" styleClass="content">
+    <padding>
+        <Insets top="24" right="28" bottom="16" left="28"/>
+    </padding>
+
+    <HBox spacing="16" alignment="CENTER_LEFT">
+        <VBox spacing="6" HBox.hgrow="ALWAYS">
+            <Label text="Importar PDFs" styleClass="page-title"/>
+            <Label text="Sube archivos o carpetas. Se validan, se extrae el texto (u OCR si hace falta) y se indexan para búsqueda."
+                   styleClass="page-subtitle" wrapText="true"/>
+        </VBox>
+        <Label fx:id="summaryLabel" text="0 archivos" styleClass="summary-chip"/>
+    </HBox>
+
+    <VBox fx:id="dropZone" spacing="14" alignment="CENTER" styleClass="drop-zone" prefHeight="170">
+        <Label text="Arrastra PDFs o carpetas aquí" styleClass="drop-title"/>
+        <Label text="o elige archivos / una carpeta desde tu disco" styleClass="drop-hint"/>
+        <HBox spacing="10" alignment="CENTER">
+            <Button text="Seleccionar PDFs" onAction="#onSelectPdfs" styleClass="btn-primary"/>
+            <Button text="Seleccionar carpeta" onAction="#onSelectFolder" styleClass="btn-secondary"/>
+            <Button fx:id="removeButton" text="Quitar seleccionado" onAction="#onRemoveSelected"
+                    styleClass="btn-ghost"/>
+            <Button text="Vaciar lista" onAction="#onClearAll" styleClass="btn-ghost"/>
+        </HBox>
+        <ProgressIndicator fx:id="progressIndicator" prefWidth="28" prefHeight="28"/>
+    </VBox>
+
+    <VBox spacing="8" VBox.vgrow="ALWAYS" styleClass="table-card">
+        <padding>
+            <Insets top="12" right="12" bottom="12" left="12"/>
+        </padding>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Documentos cargados" styleClass="section-label"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="statusLabel" text="Listo para importar" styleClass="status-text"/>
+        </HBox>
+        <TableView fx:id="pdfTable" VBox.vgrow="ALWAYS" styleClass="pdf-table">
+            <columns>
+                <TableColumn fx:id="nameColumn" text="Nombre" prefWidth="300"/>
+                <TableColumn fx:id="sizeColumn" text="Tamaño" prefWidth="100"/>
+                <TableColumn fx:id="pagesColumn" text="Páginas" prefWidth="100"/>
+                <TableColumn fx:id="statusColumn" text="Estado" prefWidth="160"/>
+            </columns>
+        </TableView>
+    </VBox>
+</VBox>
